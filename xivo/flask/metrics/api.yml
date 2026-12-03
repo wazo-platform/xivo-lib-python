@@ -1,0 +1,13 @@
+paths:
+  /metrics:
+    get:
+      summary: Get Prometheus metrics
+      description: 'No authentication: only reachable from the service host.'
+      operationId: get_metrics
+      tags:
+        - metrics
+      produces:
+        - text/plain
+      responses:
+        '200':
+          description: Metrics in the Prometheus text format

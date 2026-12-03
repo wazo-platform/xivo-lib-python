@@ -1,0 +1,37 @@
+# Copyright 2026 The Wazo Authors  (see the AUTHORS file)
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping
+from typing import TYPE_CHECKING, Any
+
+from prometheus_flask_exporter import RESTfulPrometheusMetrics
+
+if TYPE_CHECKING:
+    from flask_restful import Api
+
+
+def init_flask_metrics(
+    api: Api,
+    metrics_decorator: Callable[[Callable[..., Any]], Callable[..., Any]] | None = None,
+) -> RESTfulPrometheusMetrics:
+    """Serve the app's metrics at <api prefix>/metrics, without authentication.
+
+    Deny the route in nginx, or restrict it with `metrics_decorator`."""
+    if api.app is None:
+        raise ValueError('init_flask_metrics needs an Api bound to its app')
+    return RESTfulPrometheusMetrics(
+        api.app,
+        api,
+        path=f'{api.prefix}/metrics',
+        group_by='endpoint',
+        metrics_decorator=metrics_decorator,
+    )
+
+
+class Plugin:
+    """The `metrics` plugin of services that pass their Flask-RESTful `api`."""
+
+    def load(self, dependencies: Mapping[str, Any]) -> None:
+        init_flask_metrics(dependencies['api'])
