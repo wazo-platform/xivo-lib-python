@@ -27,9 +27,12 @@ class TestInitFlaskMetrics(unittest.TestCase):
         self.api = Api(self.app, prefix='/1.0')
         self.api.add_resource(ItemsResource, '/items', endpoint='items')
         self.client = self.app.test_client()
+        registry_patch = patch('prometheus_client.REGISTRY', CollectorRegistry())
+        registry_patch.start()
+        self.addCleanup(registry_patch.stop)
 
     def test_metrics_served_under_api_prefix_without_token(self):
-        init_flask_metrics(self.api, registry=CollectorRegistry())
+        init_flask_metrics(self.api)
 
         response = self.client.get('/1.0/metrics')
 
@@ -37,7 +40,7 @@ class TestInitFlaskMetrics(unittest.TestCase):
         assert_that(self.client.get('/metrics').status_code, equal_to(404))
 
     def test_requests_are_counted_by_endpoint_and_status(self):
-        init_flask_metrics(self.api, registry=CollectorRegistry())
+        init_flask_metrics(self.api)
 
         self.client.get('/1.0/items')
         self.client.post('/1.0/items')
@@ -63,7 +66,7 @@ class TestInitFlaskMetrics(unittest.TestCase):
         )
 
     def test_metrics_requests_are_not_counted(self):
-        init_flask_metrics(self.api, registry=CollectorRegistry())
+        init_flask_metrics(self.api)
 
         self.client.get('/1.0/metrics')
         body = self.client.get('/1.0/metrics').get_data(as_text=True)
@@ -78,9 +81,7 @@ class TestInitFlaskMetrics(unittest.TestCase):
 
             return wrapper
 
-        init_flask_metrics(
-            self.api, metrics_decorator=deny, registry=CollectorRegistry()
-        )
+        init_flask_metrics(self.api, metrics_decorator=deny)
 
         assert_that(self.client.get('/1.0/metrics').status_code, equal_to(403))
         assert_that(self.client.get('/1.0/items').status_code, equal_to(200))
@@ -91,7 +92,7 @@ class TestInitFlaskMetrics(unittest.TestCase):
         api.init_app(app)
 
         with self.assertRaises(ValueError):
-            init_flask_metrics(api, registry=CollectorRegistry())
+            init_flask_metrics(api)
 
 
 class TestPlugin(unittest.TestCase):

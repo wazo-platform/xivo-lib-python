@@ -10,13 +10,11 @@ from prometheus_flask_exporter import RESTfulPrometheusMetrics
 
 if TYPE_CHECKING:
     from flask_restful import Api
-    from prometheus_client import CollectorRegistry
 
 
 def init_flask_metrics(
     api: Api,
     metrics_decorator: Callable[[Callable[..., Any]], Callable[..., Any]] | None = None,
-    registry: CollectorRegistry | None = None,
 ) -> RESTfulPrometheusMetrics:
     """Serve the app's metrics at <api prefix>/metrics, without authentication.
 
@@ -29,7 +27,6 @@ def init_flask_metrics(
         path=f'{api.prefix}/metrics',
         group_by='endpoint',
         metrics_decorator=metrics_decorator,
-        registry=registry,
     )
 
 
