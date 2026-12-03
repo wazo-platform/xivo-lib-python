@@ -10,7 +10,7 @@ from flask_restful import Api, Resource
 from hamcrest import assert_that, contains_string, equal_to, not_
 from prometheus_client import CollectorRegistry
 
-from ..metrics import Plugin, init_flask_metrics
+from ..metrics.plugin import Plugin, init_flask_metrics
 
 
 class ItemsResource(Resource):
